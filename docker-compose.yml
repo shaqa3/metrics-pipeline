@@ -1,0 +1,24 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - metrics-data:/data
+    environment:
+      METRICS_DEMO: "1"                # synthetic load generator on
+      METRICS_RAW_RETENTION: "3600"    # keep raw points 1h
+      METRICS_ROLLUP_RETENTION: "604800"  # keep per-minute rollups 7d
+      METRICS_QUEUE_SIZE: "50000"      # ingest buffer before backpressure sheds
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "4173:4173"
+    depends_on:
+      - backend
+    # In production you'd front the API with a reverse proxy; for the demo,
+    # run `npm run dev` (Vite proxy) instead — see the README.
+
+volumes:
+  metrics-data:
